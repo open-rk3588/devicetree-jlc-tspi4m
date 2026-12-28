@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2026 LCKFB <lckfb@sz-jlc.com>
+ *
+ * HDMI TX0 output module.
+ * Enable TSPI_HDMI_TX0 or TSPI_HDMI_TX0_8K to route HDMI0. Mainline VOP2
+ * models each output on a single video port, so both macros select the
+ * standard mainline VP0 endpoint.
+ */
+
+#define TSPI_HDMI_TX0
+// #define TSPI_HDMI_TX0_8K
+
+#if defined(TSPI_HDMI_TX0) || defined(TSPI_HDMI_TX0_8K)
+/ {
+	hdmi0-con {
+		compatible = "hdmi-connector";
+		type = "a";
+
+		port {
+			hdmi0_con_in: endpoint {
+				remote-endpoint = <&hdmi0_out_con>;
+			};
+		};
+	};
+};
+&hdmi0 {
+	/*
+	 * The vendor enable-gpios is active-high. Mainline keeps
+	 * frl-enable-gpios deasserted in TMDS mode, so use ACTIVE_LOW to
+	 * drive the same physical enable level.
+	 */
+	frl-enable-gpios = <&gpio1 RK_PD2 GPIO_ACTIVE_LOW>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&hdmim0_tx0_cec &hdmim0_tx0_hpd
+		     &hdmim0_tx0_scl &hdmim0_tx0_sda &hdmi0_tx_en>;
+	status = "okay";
+};
+
+&hdmi0_in {
+	hdmi0_in_vp0: endpoint {
+		remote-endpoint = <&vp0_out_hdmi0>;
+	};
+};
+
+&hdmi0_out {
+	hdmi0_out_con: endpoint {
+		remote-endpoint = <&hdmi0_con_in>;
+	};
+};
+
+&hdptxphy0 {
+	status = "okay";
+};
+
+&hdmi0_sound {
+	status = "okay";
+};
+
+&vp0 {
+	vp0_out_hdmi0: endpoint@ROCKCHIP_VOP2_EP_HDMI0 {
+		reg = <ROCKCHIP_VOP2_EP_HDMI0>;
+		remote-endpoint = <&hdmi0_in_vp0>;
+	};
+};
+
+&pinctrl {
+	hdmi {
+		hdmi0_tx_en: hdmi0-tx-en {
+			rockchip,pins = <1 RK_PD2 RK_FUNC_GPIO &pcfg_pull_down>;
+		};
+	};
+};
+#endif

@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2026 LCKFB <lckfb@sz-jlc.com>
+ *
+ * MIPI CSI3 camera module. I2C4 is shared with the ES8388 codec. Mainline
+ * v7.3 has no RK3588 ISP, so the camera is wired through the CSI4 receiver
+ * and vicap for raw capture.
+ */
+
+/ {
+	cam3_power: regulator-cam3-power {
+		compatible = "regulator-fixed";
+		regulator-name = "cam3_power";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		gpio = <&gpio1 RK_PB1 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam3_pwr_en>;
+		vin-supply = <&mipi_csi_power>;
+	};
+};
+
+&i2c4 {
+	camera@37 {
+		compatible = "sony,imx415";
+		reg = <0x37>;
+		clocks = <&cru CLK_MIPI_CAMARAOUT_M4>;
+		assigned-clocks = <&cru CLK_MIPI_CAMARAOUT_M4>;
+		assigned-clock-rates = <24000000>;
+		avdd-supply = <&cam3_power>;
+		dvdd-supply = <&cam3_power>;
+		ovdd-supply = <&cam3_power>;
+		reset-gpios = <&gpio1 RK_PB0 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&mipim0_camera4_clk &cam3_rst>;
+
+		port {
+			imx415_3_out: endpoint {
+				data-lanes = <1 2 3 4>;
+				link-frequencies = /bits/ 64 <360000000>;
+				remote-endpoint = <&csi4_in_ep>;
+			};
+		};
+	};
+};
+
+&csi4 {
+	status = "okay";
+};
+
+&csi4_in {
+	csi4_in_ep: endpoint {
+		bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+		data-lanes = <1 2 3 4>;
+		remote-endpoint = <&imx415_3_out>;
+	};
+};
+
+&csi_dphy1 {
+	status = "okay";
+};
+
+&pinctrl {
+	camera {
+		cam3_pwr_en: cam3-pwr-en {
+			rockchip,pins = <1 RK_PB1 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+
+		cam3_rst: cam3-rst {
+			rockchip,pins = <1 RK_PB0 RK_FUNC_GPIO &pcfg_pull_up>;
+		};
+	};
+};

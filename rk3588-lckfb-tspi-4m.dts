@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2023 Rockchip Electronics Co., Ltd.
+ * Copyright (c) 2026 LCKFB <lckfb@sz-jlc.com>
+ *
+ * Mainline device tree for the LCKFB TaishanPi 4M (RK3588).
+ * The peripheral blocks stay split by function, matching the vendor DTS
+ * layout; each block can be switched with the macros at the top of its file.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/clock/rockchip,rk3588-cru.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/leds/common.h>
+#include <dt-bindings/media/video-interfaces.h>
+#include <dt-bindings/phy/phy.h>
+#include <dt-bindings/pinctrl/rockchip.h>
+#include <dt-bindings/pwm/pwm.h>
+#include <dt-bindings/reset/rockchip,rk3588-cru.h>
+#include <dt-bindings/soc/rockchip,vop2.h>
+#include <dt-bindings/usb/pd.h>
+
+#include "rk3588-lckfb-tspi-4m-usr.dtsi"
+
+/* Display and peripheral option blocks. */
+#include "rk3588-lckfb-tspi-4m-hdmi-tx0.dtsi"
+#include "rk3588-lckfb-tspi-4m-hdmi-tx1.dtsi"
+#include "rk3588-lckfb-tspi-4m-dp0.dtsi"
+#include "rk3588-lckfb-tspi-4m-hdmi-rx.dtsi"
+#include "rk3588-lckfb-tspi-4m-gmac.dtsi"
+
+/*
+ * CSI0 and CSI1 use the RK3588 DCPHY and CSI host 0/1 blocks, which are not
+ * supported by mainline v7.3. CSI2 and CSI3 use the D-PHY path through vicap
+ * and are kept as individual modules.
+ */
+#include "rk3588-lckfb-tspi-4m-mipi-csi2.dtsi"
+#include "rk3588-lckfb-tspi-4m-mipi-csi3.dtsi"
+
+/ {
+	model = "LCKFB TaishanPi 4M";
+	compatible = "lckfb,tspi-4m-rk3588", "rockchip,rk3588";
+
+	aliases {
+		ethernet0 = &gmac0;
+		ethernet1 = &gmac1;
+		mmc0 = &sdhci;
+		mmc1 = &sdmmc;
+	};
+
+	chosen {
+		stdout-path = "serial2:1500000n8";
+	};
+};

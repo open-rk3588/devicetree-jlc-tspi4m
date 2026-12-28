@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2026 LCKFB <lckfb@sz-jlc.com>
+ *
+ * MIPI CSI2 camera module. Mainline v7.3 has no RK3588 ISP, so the camera
+ * is wired through the CSI2 receiver and vicap for raw capture.
+ */
+
+/ {
+	cam2_power: regulator-cam2-power {
+		compatible = "regulator-fixed";
+		regulator-name = "cam2_power";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		gpio = <&gpio2 RK_PB4 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam2_pwr_en>;
+		vin-supply = <&mipi_csi_power>;
+	};
+};
+
+&i2c7 {
+	status = "okay";
+
+	camera@37 {
+		compatible = "sony,imx415";
+		reg = <0x37>;
+		clocks = <&cru CLK_MIPI_CAMARAOUT_M3>;
+		assigned-clocks = <&cru CLK_MIPI_CAMARAOUT_M3>;
+		assigned-clock-rates = <24000000>;
+		avdd-supply = <&cam2_power>;
+		dvdd-supply = <&cam2_power>;
+		ovdd-supply = <&cam2_power>;
+		reset-gpios = <&gpio2 RK_PB5 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&mipim0_camera3_clk &cam2_rst>;
+
+		port {
+			imx415_2_out: endpoint {
+				data-lanes = <1 2 3 4>;
+				link-frequencies = /bits/ 64 <360000000>;
+				remote-endpoint = <&csi2_in_ep>;
+			};
+		};
+	};
+};
+
+&csi2 {
+	status = "okay";
+};
+
+&csi2_in {
+	csi2_in_ep: endpoint {
+		bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+		data-lanes = <1 2 3 4>;
+		remote-endpoint = <&imx415_2_out>;
+	};
+};
+
+&csi_dphy0 {
+	status = "okay";
+};
+
+&pinctrl {
+	camera {
+		cam2_pwr_en: cam2-pwr-en {
+			rockchip,pins = <2 RK_PB4 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+
+		cam2_rst: cam2-rst {
+			rockchip,pins = <2 RK_PB5 RK_FUNC_GPIO &pcfg_pull_up>;
+		};
+	};
+};
