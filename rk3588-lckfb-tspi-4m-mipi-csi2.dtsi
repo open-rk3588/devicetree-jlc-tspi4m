@@ -12,6 +12,7 @@
 		regulator-name = "cam2_power";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
+		startup-delay-us = <10000>;
 		enable-active-high;
 		gpio = <&gpio2 RK_PB4 GPIO_ACTIVE_HIGH>;
 		pinctrl-names = "default";
@@ -28,7 +29,7 @@
 		reg = <0x37>;
 		clocks = <&cru CLK_MIPI_CAMARAOUT_M3>;
 		assigned-clocks = <&cru CLK_MIPI_CAMARAOUT_M3>;
-		assigned-clock-rates = <24000000>;
+		assigned-clock-rates = <37125000>;
 		avdd-supply = <&cam2_power>;
 		dvdd-supply = <&cam2_power>;
 		ovdd-supply = <&cam2_power>;
@@ -39,7 +40,7 @@
 		port {
 			imx415_2_out: endpoint {
 				data-lanes = <1 2 3 4>;
-				link-frequencies = /bits/ 64 <360000000>;
+				link-frequencies = /bits/ 64 <445500000>;
 				remote-endpoint = <&csi2_in_ep>;
 			};
 		};
@@ -54,6 +55,7 @@
 	csi2_in_ep: endpoint {
 		bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
 		data-lanes = <1 2 3 4>;
+		link-frequencies = /bits/ 64 <445500000>;
 		remote-endpoint = <&imx415_2_out>;
 	};
 };
@@ -69,7 +71,7 @@
 		};
 
 		cam2_rst: cam2-rst {
-			rockchip,pins = <2 RK_PB5 RK_FUNC_GPIO &pcfg_pull_up>;
+			rockchip,pins = <2 RK_PB5 RK_FUNC_GPIO &pcfg_pull_none>;
 		};
 	};
 };

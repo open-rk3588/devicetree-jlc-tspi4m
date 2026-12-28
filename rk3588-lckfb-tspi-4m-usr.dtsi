@@ -299,7 +299,6 @@
 		regulator-name = "vcc_3v3_sd_s0";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		vin-supply = <&vcc_3v3_s3>;
 	};
 };
 
