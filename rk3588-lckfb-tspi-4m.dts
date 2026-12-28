@@ -25,6 +25,9 @@
 
 #include "rk3588-lckfb-tspi-4m-usr.dtsi"
 
+/* Media driver selection: upstream mainline or Rockchip rkmpp. */
+#include "rk3588-lckfb-tspi-4m-media.dtsi"
+
 /* Display and peripheral option blocks. */
 #include "rk3588-lckfb-tspi-4m-hdmi-tx0.dtsi"
 #include "rk3588-lckfb-tspi-4m-hdmi-tx1.dtsi"
